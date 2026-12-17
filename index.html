@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KARAOKE ONLINE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0618;--pn:#170d2e;--pn2:#22143f;--pu:#a855f7;--bl:#38bdf8;--pk:#ff3fa4;--tx:#f3ecff;--mu:#a495c7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 10% -10%,#3b1470 0,transparent 60%),radial-gradient(800px 500px at 100% 0,#0b3a6b 0,transparent 55%),var(--bg);color:var(--tx);font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px}
+h1{margin:0;font-weight:800;font-size:clamp(26px,5vw,40px);background:linear-gradient(90deg,var(--bl),var(--pu),var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px #a855f755}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+button{background:linear-gradient(135deg,var(--pu),var(--pk));border:0;border-radius:999px;padding:8px 18px;font-weight:800;cursor:pointer;box-shadow:0 0 18px #ff3fa433}
+button:hover{filter:brightness(1.15)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+button.ghost,nav button{background:var(--pn2);box-shadow:none;border:1px solid #ffffff22}
+nav button.on{background:linear-gradient(135deg,var(--bl),var(--pu));border:0}
+input,select,textarea{background:var(--pn);border:1px solid #ffffff2a;border-radius:12px;padding:10px 14px;width:100%}
+main{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+.panel{background:var(--pn);border:1px solid #ffffff18;border-radius:18px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 140px}.row>button{flex:0 0 auto}
+.big{font-size:20px;padding:14px 20px;border-radius:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--pn2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.card div{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}.card b{font-size:15px;line-height:1.25}.card small,.mu{color:var(--mu)}
+.card .row{margin-top:auto}
+.card.best{grid-column:1/-1;flex-direction:row;border:2px solid var(--pk);box-shadow:0 0 28px #ff3fa455}.card.best img{width:min(46%,380px);aspect-ratio:16/9;flex:none}.card.best b{font-size:clamp(18px,3vw,26px)}
+.bd{align-self:flex-start;background:var(--pk);border-radius:999px;padding:1px 12px;font-weight:800;font-size:14px}
+.sg{text-align:left;border-radius:14px;line-height:1.25}.sg small{color:var(--mu);font-weight:500}
+#pop{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#000d;text-align:center;cursor:pointer}
+#pop p{margin:0;font-size:clamp(22px,5vw,40px);font-weight:800;color:var(--bl)}#pop small{color:var(--mu)}
+#pop b{display:block;font-size:clamp(110px,30vw,280px);line-height:1;color:#fff;text-shadow:0 0 30px var(--pk),0 0 90px var(--pu)}
+@keyframes pp{from{transform:scale(.6);opacity:0}}@media(prefers-reduced-motion:no-preference){#pop div{animation:pp .4s}}
+@media(max-width:560px){.card.best{flex-direction:column}.card.best img{width:100%}}
+#song{display:none;align-items:center;gap:12px}#song img{width:80px;border-radius:8px}#song .t{flex:1;min-width:0}
+.hid{display:none!important}
+#stage{display:none}#stage.on{display:block}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}.vid iframe{position:absolute;inset:0;width:100%;height:100%}
+#lyr{text-align:center;padding:18px 8px;min-height:170px}
+#lyr p{margin:.2em 0;font-size:clamp(20px,3.6vw,38px);color:var(--mu);font-weight:500}
+#lyr p.cur{font-size:clamp(28px,5.4vw,60px);font-weight:800;color:#fff;text-shadow:0 0 14px var(--pk),0 0 34px var(--pu)}
+#banner{font-size:clamp(20px,3.4vw,30px);font-weight:800;color:var(--bl);margin:0 0 8px}
+.meter{height:12px;background:#000;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bl),var(--pk))}
+#note{font-size:32px;font-weight:800;min-width:90px;text-align:center}
+#stage:fullscreen{background:var(--bg);padding:16px;overflow:auto;display:grid;grid-template-rows:55vh 1fr auto;gap:8px}
+#stage:fullscreen .vid{aspect-ratio:auto;height:100%}
+dialog{background:var(--pn);color:var(--tx);border:2px solid var(--pu);border-radius:20px;max-width:560px;width:92%;box-shadow:0 0 60px #a855f788}
+dialog::backdrop{background:#000b}
+.score{font-size:64px;font-weight:800;line-height:1;color:var(--pk)}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #ffffff14}
+textarea{height:110px;font-family:monospace;font-size:13px}label{display:block;margin:8px 0 2px}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
+</style></head><body>
+<header><h1>KARAOKE ONLINE</h1>
+<nav id="nav"><button data-v="search" class="on">Songs</button><button data-v="solo">Solo</button><button data-v="battle">Battle</button><button data-v="hist">My Stuff</button></nav></header>
+<main>
+<div id="song" class="panel"><img id="sImg" alt=""><div class="t"><b id="sT"></b><div class="mu" id="sC"></div><div class="mu" id="sD"></div></div><button class="ghost" id="sFav" title="Favorite">☆ Favorite</button><button class="ghost" id="sData">Lyrics &amp; melody</button></div>
+
+<div id="qp" class="panel hid"></div>
+<section id="v-search">
+<div class="panel"><form id="sf" class="row"><input id="q" class="big" placeholder="Search karaoke songs on YouTube…" aria-label="Search YouTube" autocomplete="off"><button class="big">Search</button></form>
+<form id="pf" class="row" style="margin-top:10px"><input id="pu" placeholder="…or paste a YouTube link or video ID" aria-label="YouTube URL or ID"><button class="ghost">Load video</button></form>
+<p id="smsg" class="mu"></p></div><div id="res" class="grid"></div></section>
+
+<section id="v-solo" class="hid"><div class="panel"><h2 style="margin:0 0 6px">Solo</h2><p class="mu">Pick a song, then press Start. Wear headphones so the music doesn't leak into your microphone.</p><button class="big" id="soloGo">Start singing</button></div></section>
+
+<section id="v-battle" class="hid"><div class="panel"><h2 style="margin:0 0 6px">Local battle</h2><p class="mu">Two people, one device, same song. Scores stay hidden until both have sung.</p>
+<div class="row"><input id="n1" placeholder="Player 1 name" value="Player 1" aria-label="Player 1 name"><input id="n2" placeholder="Player 2 name" value="Player 2" aria-label="Player 2 name">
+<select id="first" aria-label="Who sings first"><option value="r">Random first singer</option><option value="1">Player 1 first</option><option value="2">Player 2 first</option></select></div>
+<label><input type="checkbox" id="bo3" style="width:auto"> Best of 3</label><br><button class="big" id="batGo">Start battle</button></div></section>
+
+<section id="v-hist" class="hid"><div id="hist"></div></section>
+
+<section id="stage" class="panel">
+<p id="banner">Ready</p>
+<div class="vid"><div id="yt"></div></div>
+<div id="lyr"><p class="mu">Select a song to begin.</p></div>
+<div class="row"><div class="meter" aria-label="Microphone level"><i id="lvl"></i></div><div id="note" aria-live="off">–</div></div>
+<div class="row" style="margin-top:10px"><button id="bPlay">Play / Pause</button><button class="ghost" id="bRe">Replay</button><button class="ghost" id="bStop">Stop</button><button class="ghost" id="bFs">Full screen</button><button class="ghost" id="bRec">Record guide melody</button><button class="ghost" id="bLearn">Learn from original (experimental)</button>
+<label style="margin:0">Mic volume<input type="range" id="micV" min="0" max="300" value="100"></label><label style="margin:0">Music volume<input type="range" id="musV" min="0" max="100" value="80"></label></div>
+<div class="row"><label style="margin:0">Sync offset: <b id="offL">0.00 s</b><input type="range" id="offV" min="-3" max="3" step="0.05" value="0"></label>
+<label style="margin:0">Key shift: <b id="keyL">0</b> semitones<input type="range" id="keyV" min="-8" max="8" step="1" value="0"></label></div>
+<p class="mu">Sync offset moves lyrics and scoring earlier or later if they drift from the video. Key shift transposes the reference melody to your range.</p>
+<p class="mu" id="hint"></p></section>
+<div id="sug" class="panel"></div>
+</main>
+
+<dialog id="dlg"><div id="dlgc"></div><div class="row" id="dlgb" style="margin-top:14px"></div></dialog>
+<dialog id="sd"><h3 style="margin-top:0">Lyrics &amp; melody for this song</h3>
+<p class="mu">YouTube doesn't provide synced lyrics or melodies, so supply your own (only data you have the right to use). Scoring needs a melody.</p>
+<label for="usf">Import an UltraStar .txt file (fills both boxes below)</label><input type="file" id="usf" accept=".txt"><p id="imsg" class="mu"></p>
+<label for="lrc">Timed lyrics (LRC): <code>[01:23.50] line of lyrics</code></label><textarea id="lrc"></textarea>
+<label for="mel">Reference melody: one note per line <code>start_sec, midi_note, duration_sec</code> (e.g. <code>12.5, 64, 0.6</code>)</label><textarea id="mel"></textarea>
+<div class="row" style="margin-top:12px"><button id="sdSave">Save</button><button class="ghost" id="sdClose">Cancel</button></div></dialog>
+
+<script>
+// ---- Config: backend that holds the YouTube Data API key (see server.js) ----
+const API='/api';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem('ko_'+k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem('ko_'+k,JSON.stringify(v))}catch{}};
+let song=null,player=null,loaded=null,run=null,timer=null,ac,an,gain,stream,buf,thr=.015,vol=80,off=0,key=0,skipped=false;
+const fmt=s=>s?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
+const say=t=>$('#banner').textContent=t, note=(t)=>{$('#smsg').textContent=t};
+function modal(html,btns=['OK']){return new Promise(r=>{const d=$('#dlg');d.oncancel=e=>e.preventDefault();$('#dlgc').innerHTML=html;const b=$('#dlgb');b.innerHTML='';btns.forEach((t,i)=>{const e=document.createElement('button');e.textContent=t;if(i)e.className='ghost';e.onclick=()=>{d.close();r(i)};b.append(e)});d.showModal()})}
+
+// ---- Navigation ----
+function view(v){document.querySelectorAll('main>section[id^=v-]').forEach(s=>s.classList.toggle('hid',s.id!=='v-'+v));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('#stage').classList.toggle('on',(v==='solo'||v==='battle')&&!!song);if(v==='hist')renderHist()}
+$('#nav').onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
+
+// ---- Song data parsing ----
+const parseLrc=t=>{const o=[];(t||'').split('\n').forEach(l=>{const m=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)],x=l.replace(/\[[^\]]*\]/g,'').trim();m.forEach(a=>x&&o.push([+a[1]*60+ +a[2],x]))});return o.sort((a,b)=>a[0]-b[0])};
+const parseMel=t=>(t||'').split('\n').map(l=>l.split(',').map(Number)).filter(a=>a.length>=3&&a.every(isFinite)&&a[2]>0).sort((a,b)=>a[0]-b[0]);
+
+// ---- Selecting songs ----
+function pick(s){const d=LS('data',{})[s.id]||{};song={...s,lrcT:d.lrc||'',melT:d.mel||'',lrc:parseLrc(d.lrc),mel:parseMel(d.mel)};
+ $('#song').style.display='flex';$('#sImg').src=s.thumb||'';$('#sT').textContent=s.title;$('#sC').textContent=s.channel||'';
+ $('#sD').textContent=song.mel.length?'Scoring ready':'Auto scoring: judges steadiness, tuning and timing. Press “Learn from original”, record, or import a melody for a match-the-melody score';favBtn();
+ const r=LS('recent',[]).filter(x=>x.id!==s.id);r.unshift({id:s.id,title:s.title,channel:s.channel,thumb:s.thumb,dur:s.dur});SV('recent',r.slice(0,20));
+ $('#hint').textContent=song.lrc.length?'':'No timed lyrics for this song. Add your own under “Lyrics & melody”.';
+ $('#lyr').innerHTML=`<p class="mu">${song.lrc.length?'Lyrics will appear when you start.':'No timed lyrics loaded.'}</p>`;say('Ready: '+s.title);off=LS('off',{})[s.id]||0;key=0;$('#offV').value=off;$('#offL').textContent=off.toFixed(2)+' s';$('#keyV').value=0;$('#keyL').textContent='0';renderSug();
+ const on=document.querySelector('#nav .on').dataset.v;if(on==='solo'||on==='battle')$('#stage').classList.add('on');else view('solo')}
+const isFav=()=>LS('fav',[]).some(x=>x.id===song.id);
+function favBtn(){$('#sFav').textContent=isFav()?'★ Favorited':'☆ Favorite'}
+$('#sFav').onclick=()=>{let f=LS('fav',[]);f=isFav()?f.filter(x=>x.id!==song.id):[{id:song.id,title:song.title,channel:song.channel,thumb:song.thumb,dur:song.dur},...f];SV('fav',f);favBtn()};
+$('#sData').onclick=()=>{$('#lrc').value=song.lrcT;$('#mel').value=song.melT;$('#sd').showModal()};
+$('#sdClose').onclick=()=>$('#sd').close();
+$('#sdSave').onclick=()=>{const d=LS('data',{});d[song.id]={lrc:$('#lrc').value,mel:$('#mel').value};SV('data',d);$('#sd').close();pick(song)};
+
+// ---- Search ----
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ');
+function rank(items,q){const w=norm(q).split(/\s+/).filter(x=>x&&!['karaoke','videoke','lyrics'].includes(x)),nq=norm(q),bad=/\b(cover|reaction|live|remix|tutorial)\b/;
+ const sc=s=>{const T=norm(s.title),t=' '+T+' '+norm(s.channel)+' ';let p=0;w.forEach(x=>{if(t.includes(' '+x+' '))p+=3;else if(t.includes(x))p+=1});
+  if(w.length&&T.includes(w.join(' ')))p+=6;if(/karaoke|videoke|minus one|instrumental/.test(t))p+=2;if(bad.test(T)&&!bad.test(nq))p-=2;return p};
+ return items.map((s,i)=>[s,sc(s)-i*.01]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function cards(list,best=false){return list.map((s,i)=>`<div class="card${best&&!i?' best':''}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><div>${best&&!i?'<span class="bd">Pinakamalapit na match</span>':''}<b>${esc(s.title)}</b><small>${esc(s.channel)} ${s.dur?'· '+fmt(s.dur):''}</small><span class="row"><button data-i="${i}">Select</button><button class="ghost" data-q="${i}">+ Queue</button></span></div></div>`).join('')}
+let results=[];
+$('#sf').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;note('Searching…');$('#res').innerHTML='';
+ try{const r=await fetch(API+'/search?q='+encodeURIComponent(q));const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===403||j.quota?'The daily YouTube search quota is used up. Paste a video link instead, or try tomorrow.':(j.error||'Search failed ('+r.status+').'));
+  results=rank(j.items||[],q);note(results.length?'':'No embeddable karaoke videos found. Try different words.');$('#res').innerHTML=cards(results,true)}
+ catch(err){note(err instanceof TypeError?'Search backend not reachable at '+API+'/search. Start server.js with your YouTube API key, or paste a video link below.':err.message)}};
+$('#res').onclick=e=>{const b=e.target.closest('button[data-i]'),q=e.target.closest('button[data-q]');if(b)pick(results[b.dataset.i]);if(q)addQ(results[q.dataset.q])};
+$('#pf').onsubmit=async e=>{e.preventDefault();const v=$('#pu').value.trim(),m=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)||v.match(/^([\w-]{11})$/);
+ if(!m)return note('That doesn’t look like a YouTube link or video ID.');note('Checking video…');const id=m[1];
+ try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));
+  if(!r.ok)throw 0;const j=await r.json();note('');pick({id,title:j.title,channel:j.author_name,thumb:j.thumbnail_url,dur:0})}
+ catch{note('This video is unavailable: it may be deleted, private or restricted.')}};
+
+// ---- YouTube player ----
+let ytOk;const ytP=new Promise(r=>ytOk=r);window.onYouTubeIframeAPIReady=ytOk;
+{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>say('Could not load the YouTube player. Check your connection.');document.head.append(s)}
+const ERR={2:'Invalid video ID.',5:'This video can’t be played in the embedded player.',100:'Video not found, removed or private.',101:'The owner doesn’t allow this video to play outside YouTube. Pick another.',150:'The owner doesn’t allow this video to play outside YouTube. Pick another.'};
+async function getPlayer(){await ytP;if(player)return player;return new Promise(r=>{player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,fs:0},events:{onReady:()=>{player.setVolume(vol);r(player)},onStateChange:e=>{if(e.data===0&&run)finish(true);if(e.data===1&&!run&&song){say('Preview: '+song.title)}},onError:e=>{say(ERR[e.data]||'Playback error.');if(run)finish(false)}}})})}
+async function load(auto=true){const p=await getPlayer();if(loaded!==song.id){loaded=song.id;auto?p.loadVideoById(song.id):p.cueVideoById(song.id)}return p}
+$('#bPlay').onclick=async()=>{if(!song)return;const p=await getPlayer();if(loaded!==song.id){await load();return}p.getPlayerState()===1?p.pauseVideo():p.playVideo()};
+$('#bRe').onclick=async()=>{if(run)return say('Stop the performance first, then start again.');const p=await load();p.seekTo(0);p.playVideo()};
+$('#bStop').onclick=()=>{if(run){if(!(run.sc instanceof Recorder)){skipped=true;const k=LS('skips',[]);k.unshift(song.title);SV('skips',k.slice(0,20))}finish(false);renderSug()}else if(player)player.stopVideo()};
+$('#bFs').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('#stage').requestFullscreen?.();
+$('#musV').oninput=e=>{vol=+e.target.value;player?.setVolume(vol)};
+$('#micV').oninput=e=>{if(gain)gain.gain.value=e.target.value/100};
+$('#offV').oninput=e=>{off=+e.target.value;$('#offL').textContent=off.toFixed(2)+' s';if(song){const o=LS('off',{});o[song.id]=off;SV('off',o)}};
+$('#keyV').oninput=e=>{key=+e.target.value;$('#keyL').textContent=(key>0?'+':'')+key};
+
+// ---- UltraStar import (.txt: #BPM, #GAP, note lines ": start length pitch syllable") ----
+function ultra(txt){let bpm=0,gap=0,cur=null;const L=[],M=[],sec=b=>gap/1000+b*15/bpm;
+ const flush=()=>{if(cur){const t=cur.s.replace(/~/g,'').replace(/\s+/g,' ').trim();if(t){const m=Math.floor(cur.t/60);L.push(`[${String(m).padStart(2,'0')}:${(cur.t-m*60).toFixed(2).padStart(5,'0')}]${t}`)}}cur=null};
+ for(const l of txt.split(/\r?\n/)){if(l[0]==='#'){const i=l.indexOf(':'),k=l.slice(1,i).toUpperCase(),v=l.slice(i+1).trim().replace(',','.');if(k==='BPM')bpm=+v;if(k==='GAP')gap=+v||0;continue}
+  if(l[0]==='-'){flush();continue}
+  const m=l.match(/^[:*FRG]\s*(-?\d+)\s+(\d+)\s+(-?\d+)\s?(.*)$/);if(!m||!bpm)continue;
+  const b=+m[1],n=+m[2];cur=cur||{t:sec(b),s:''};cur.s+=m[4];
+  if((l[0]===':'||l[0]==='*')&&n>0)M.push(`${sec(b).toFixed(3)}, ${60+ +m[3]}, ${(n*15/bpm).toFixed(3)}`)}
+ flush();return bpm&&M.length?{lrc:L.join('\n'),mel:M.join('\n')}:null}
+$('#usf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=ultra(await f.text());
+ if(!r){$('#imsg').textContent='Couldn’t read that file. It needs a #BPM header and note lines.';return}
+ $('#lrc').value=r.lrc;$('#mel').value=r.mel;$('#imsg').textContent='Imported. Press Save, then use Sync offset if the timing differs from this video.'};
+
+// ---- Microphone & pitch ----
+async function mic(){try{stream?.getTracks().forEach(t=>t.stop());ac?.close();
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+ ac=new AudioContext();gain=ac.createGain();gain.gain.value=$('#micV').value/100;an=ac.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);
+ ac.createMediaStreamSource(stream).connect(gain);gain.connect(an);return true}
+ catch(e){await modal(`<h3>Microphone unavailable</h3><p>${e.name==='NotAllowedError'?'Permission was denied. Allow microphone access in your browser’s site settings and try again.':e.name==='NotFoundError'?'No microphone was found. Plug one in and try again.':'Could not open the microphone: '+esc(e.message)+'. This page must be opened over https or localhost.'}</p>`);return false}}
+const rms=()=>{an.getFloatTimeDomainData(buf);let r=0;for(const x of buf)r+=x*x;return Math.sqrt(r/buf.length)};
+async function calibrate(){let s=0,n=0,mx=0;for(let i=0;i<30;i++){say('Calibrating the mic: stay quiet… '+Math.ceil((30-i)/20));await new Promise(r=>setTimeout(r,50));const v=rms();s+=v;n++;mx=Math.max(mx,v)}thr=Math.max(.012,s/n*2.5,mx*1.5);return true}
+function yin(b,sr){const n=b.length>>1,lo=Math.floor(sr/1000),hi=Math.min(n-2,Math.floor(sr/80)),d=new Float32Array(hi+2),c=new Float32Array(hi+2);
+ for(let t=1;t<=hi;t++){let e=0;for(let i=0;i<n;i++){const x=b[i]-b[i+t];e+=x*x}d[t]=e}
+ let run=0;c[0]=1;for(let t=1;t<=hi;t++){run+=d[t];c[t]=run?d[t]*t/run:1}
+ for(let t=Math.max(2,lo);t<hi;t++)if(c[t]<.15){while(t+1<hi&&c[t+1]<c[t])t++;const a=c[t-1],m=c[t],g=c[t+1],den=a-2*m+g;return{f:sr/(den?t+(a-g)/(2*den):t),q:1-m}}return null}
+function pitch(){const r=rms();$('#lvl').style.width=Math.min(100,r*500)+'%';if(r<thr){$('#note').textContent='–';return -1}
+ const y=yin(buf,ac.sampleRate);if(!y){$('#note').textContent='–';return -1}const f=y.f;$('#note').textContent=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][Math.round(69+12*Math.log2(f/440))%12];return f}
+
+// ---- Scoring ----
+class Scorer{constructor(m){this.m=m;this.nf=0;this.acc=0;this.match=0;this.fr=0;this.t=0;this.first=m.map(()=>null);this.d=m.map(()=>[]);this.vf=m.map(()=>0);this.cf=m.map(()=>0)}
+ add(t,f,k=0){const m=this.m,v=f>0;this.t=t;if(!m.length)return;
+  for(let k=0;k<m.length;k++){const n=m[k];if(n[0]-.2>t)break;if(v&&t<n[0]+n[1+1]&&this.first[k]==null)this.first[k]=t}
+  this.fr++;const i=m.findIndex(n=>t>=n[0]&&t<n[0]+n[2]);
+  if(i<0){if(!v)this.match++;return}
+  this.nf++;this.cf[i]++;if(!v)return;this.match++;this.vf[i]++;
+  let d=69+12*Math.log2(f/440)-(m[i][1]+k);d=((d+6)%12+12)%12-6;this.d[i].push(d);const e=Math.abs(d);this.acc+=e<=.5?1:Math.max(0,1-(e-.5)/2.5)}
+ result(){if(!this.m.length)return{na:true};if(this.nf<20)return{score:0,low:true,p:[0,0,0,0,0]};
+  const P=this.m.map((n,i)=>i).filter(i=>this.m[i][0]<=this.t),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,cl=x=>Math.max(0,Math.min(1,x));
+  const acc=this.acc/this.nf,rhythm=this.match/this.fr,
+  timing=avg(P.map(i=>this.first[i]==null?0:cl(1-Math.max(0,Math.abs(this.first[i]-this.m[i][0])-.15)/.35))),
+  cons=avg(P.filter(i=>this.d[i].length>=3).map(i=>{const a=this.d[i],mu=avg(a);return cl(1-Math.sqrt(avg(a.map(x=>(x-mu)**2)))/1.5)})),
+  ctrl=avg(P.filter(i=>this.cf[i]).map(i=>{const r=this.vf[i]/this.cf[i],e=avg(this.d[i].map(Math.abs));return r>=.6&&e<1?1:r>=.4&&e<1.5?.5:0}));
+  const p=[acc,timing,rhythm,cons,ctrl].map(x=>Math.round(x*100));return{score:Math.round(100*(.4*acc+.25*timing+.15*rhythm+.1*cons+.1*ctrl)),p}}}
+class AutoScorer{constructor(L){this.L=L;this.fr=[];this.t=0}
+ add(t,f){this.t=t;this.fr.push([t,f>0?69+12*Math.log2(f/440):null])}
+ result(){const F=this.fr,V=F.filter(x=>x[1]!=null),N=F.length;if(N<20||V.length<20)return{auto:true,low:true,score:0,p:[0,0,0,0,0]};
+  const cl=x=>Math.max(0,Math.min(1,x)),av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,w=x=>x-Math.round(x),vr=V.length/N,all=V.map(x=>x[1]);
+  let sn=0,cs=0;for(const m of all){sn+=Math.sin(2*Math.PI*w(m));cs+=Math.cos(2*Math.PI*w(m))}const sh=Math.atan2(sn,cs)/(2*Math.PI),dv=m=>Math.abs(w(w(m)-sh));
+  const S=[];let c=null;for(const[t,m]of F){if(m==null){if(c&&t-c.e>.2){S.push(c);c=null}continue}
+   if(c&&Math.abs(m-c.p[c.p.length-1])<=1){c.p.push(m);c.e=t}else{if(c)S.push(c);c={s:t,e:t,p:[m]}}}if(c)S.push(c);
+  let bi=0;for(let k=0;k<12;k++){let n=0;for(const m of all)if([0,2,4,5,7,9,11].includes((((Math.round(m-sh)-k)%12)+12)%12))n++;bi=Math.max(bi,n/all.length)}
+  const tune=cl((av(all.map(m=>{const d=dv(m);return d<=.25?1:cl(1-(d-.25)/.25)}))-.75)/.2),acc=.5*tune+.5*cl((bi-.6)/.35);
+  let timing,rhythm;const L=this.L.filter(l=>l[0]<=this.t);
+  if(L.length){const win=L.map((l,i)=>[l[0],Math.min(this.L[i+1]?this.L[i+1][0]:l[0]+4,l[0]+6)]);
+   timing=av(win.map(([a,b])=>V.some(x=>x[0]>=a-.3&&x[0]<=a+1)?1:V.some(x=>x[0]>=a&&x[0]<=b)?.4:0));
+   rhythm=cl((av(F.map(([t,m])=>win.some(([a,b])=>t>=a&&t<=b)===(m!=null)?1:0))-.4)/.5)}
+  else{timing=cl(vr/.45);rhythm=cl(1-1.2*S.filter(x=>x.e-x.s<.12).length/Math.max(1,S.length))}
+  const cons=av(S.filter(x=>x.p.length>=4).map(x=>{const mu=av(x.p);return cl(1-(Math.sqrt(av(x.p.map(y=>(y-mu)**2)))-.25)/.9)})),
+  ls=S.filter(x=>x.e-x.s>=.25),ctrl=ls.length?av(ls.map(x=>av(x.p.map(dv))<.3?1:0)):0,
+  score=Math.round(100*(.4*acc+.25*timing+.15*rhythm+.1*cons+.1*ctrl)*(.35+.65*acc));
+  return{auto:true,score,p:[acc,timing,rhythm,cons,ctrl].map(x=>Math.round(x*100))}}}
+class Recorder{constructor(){this.n=[];this.c=null}
+ add(t,f){const m=f>0?69+12*Math.log2(f/440):null,c=this.c;
+  if(m==null){if(c&&t-c.e>.2)this.close();return}
+  if(c&&Math.abs(m-c.m)<=1){c.p.push(m);c.e=t;const l=c.p.slice(-8);c.m=l.reduce((a,b)=>a+b,0)/l.length}
+  else{this.close();this.c={s:t,e:t,m,p:[m]}}}
+ close(){const c=this.c;this.c=null;if(c&&c.e-c.s>=.15){const p=c.p.slice().sort((a,b)=>a-b);this.n.push([c.s,Math.round(p[p.length>>1]),c.e-c.s+.06])}}
+ result(){this.close();return{rec:true,count:this.n.length,mel:this.n.map(n=>n[0].toFixed(3)+', '+n[1]+', '+n[2].toFixed(3)).join('\n')}}}
+$('#bRec').onclick=async()=>{if(!song||run)return;
+ if(await modal('<h3>Record a guide melody</h3><p>Sing or hum the song <b>once, as accurately as you can</b>, while the video plays. The app turns it into the reference melody for scoring. Later scores measure how closely singers match it, so a careful recording gives fairer scores. Use headphones.</p>',['Start recording','Cancel'])!==0)return;
+ const r=await perform('Recording',true);if(!r)return;
+ if(r.count<10){await modal('<h3>Too few notes</h3><p>Only '+r.count+' notes were detected. Raise the mic volume, sing closer to the mic, and try again.</p>');return}
+ const d=LS('data',{});d[song.id]={lrc:song.lrcT,mel:r.mel};SV('data',d);pick(song);
+ await modal('<h3>Guide melody saved</h3><p>'+r.count+' notes recorded. Scoring is now ready for this song. Pick Solo or Battle and sing!</p>')};
+// ---- Learn the reference melody from the original song's own audio (tab capture) ----
+async function tabMic(){try{stream?.getTracks().forEach(t=>t.stop());ac?.close();
+ const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'});
+ if(!s.getAudioTracks().length){s.getTracks().forEach(t=>t.stop());await modal('<h3>No audio was shared</h3><p>In the sharing window choose <b>This tab</b> (Chrome or Edge) and switch on <b>Share tab audio</b>, then try again.</p>');return false}
+ stream=s;ac=new AudioContext();gain=ac.createGain();gain.gain.value=1;an=ac.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);
+ ac.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(gain);gain.connect(an);thr=.02;return true}
+ catch(e){await modal('<h3>Could not capture the song audio</h3><p>'+(e.name==='NotAllowedError'?'Sharing was cancelled.':'This browser may not support tab audio capture. Use Chrome or Edge on a computer.')+'</p>');return false}}
+$('#bLearn').onclick=async()=>{if(!song||run)return;
+ if(await modal('<h3>Learn the melody from the original</h3><p>The app will play this video once and listen to <b>its own audio</b> to build the reference melody. Nothing is uploaded or downloaded.</p><p><b>When the sharing window opens:</b> pick <b>This tab</b> and turn on <b>Share tab audio</b>. Do not sing, and keep the music volume up.</p><p class="mu">Experimental: it follows the loudest pitch, so songs with a clear lead vocal work best. Busy mixes may give a rough melody; you can still fix it under “Lyrics &amp; melody”.</p>',['Start learning','Cancel'])!==0)return;
+ const r=await perform('Learning from the original',true,true);if(!r)return;
+ if(r.count<10){await modal('<h3>Too few notes</h3><p>Only '+r.count+' notes were detected. Make sure tab audio was shared and the music volume is up, then try again.</p>');return}
+ const d=LS('data',{});d[song.id]={lrc:song.lrcT,mel:r.mel};SV('data',d);pick(song);
+ await modal('<h3>Original melody learned</h3><p>'+r.count+' notes saved. Scoring now compares singers with the original for this song. Pick Solo or Battle and sing!</p>')};
+const grade=s=>s>=90?'S · Superstar':s>=80?'A · Great':s>=70?'B · Good':s>=55?'C · Getting there':s>=40?'D · Keep going':'E · Keep practicing';
+
+// ---- Performance loop ----
+async function perform(name,rec=false,tab=false){if(!song){say('Select a song first.');return null}
+ say(name+', get ready');if(tab?!await tabMic():!(await mic()&&await calibrate()))return null;const p=await load(false);loaded=song.id;
+ return new Promise(res=>{run={name,res,sc:rec?new Recorder():song.mel.length?new Scorer(song.mel):new AutoScorer(song.lrc)};say(rec?'🔴 Recording the guide melody':'🎤 '+name+' is singing');p.setVolume(vol);p.seekTo(0);p.playVideo();timer=setInterval(tick,60)})}
+function tick(){if(!run||!player.getCurrentTime)return;const t=player.getCurrentTime(),f=pitch();if(player.getPlayerState()===1)run.sc.add(t-off,f,key);lyrics(t-off)}
+let lastL=-2;function lyrics(t){const L=song.lrc;if(!L.length)return;let i=-1;for(let k=0;k<L.length&&L[k][0]<=t;k++)i=k;if(i===lastL)return;lastL=i;
+ $('#lyr').innerHTML=[i-1,i,i+1].map(k=>L[k]?`<p class="${k===i?'cur':''}">${esc(L[k][1])}</p>`:'<p>&nbsp;</p>').join('')}
+function finish(done){clearInterval(timer);const r=run;run=null;lastL=-2;$('#lvl').style.width='0';$('#note').textContent='–';
+ try{player.stopVideo()}catch{}; stream?.getTracks().forEach(t=>t.stop());stream=null;loaded=null;
+ say(done?'Song finished':'Stopped');r?.res(done||r.sc instanceof Recorder?r.sc.result():null)}
+
+// ---- Result display, history ----
+function breakdown(r){return r.na?'<p>This song has no reference melody, so singing can’t be scored. Press “Record guide melody” under the player, or add one under “Lyrics &amp; melody”.</p>':r.low?'<p>Not enough singing was detected to give a score. Check your mic volume and try again.</p>':`<div class="score">${r.score}</div><p><b>${grade(r.score)}</b></p>${r.auto?'<p class="mu">Auto score: estimated from how steady, in tune and on time you sang. It does not compare you with the original melody.</p>':''}<table>${['Pitch accuracy','Timing','Rhythm','Vocal consistency','Note control'].map((n,i)=>`<tr><td>${n}</td><td>${r.p[i]}%</td></tr>`).join('')}</table>`}
+function saveScore(name,r){if(r.score==null)return;const b=LS('best',{});const k=song.id;b[k]=b[k]||{title:song.title,score:0};b[k].score=Math.max(b[k].score,r.score);SV('best',b);
+ const st=LS('stats',{});st[name]=st[name]||{plays:0,top:0};st[name].plays++;st[name].top=Math.max(st[name].top,r.score);SV('stats',st);renderSug()}
+$('#soloGo').onclick=async()=>{if(!song)return say('Select a song first.')||view('search');const r=await perform('You');if(!r){if(skipped){skipped=false;if(await skipMsg(null)===0)$('#soloGo').click()}return}saveScore('Solo',r);
+ if(r.score>=70)cheer();if(!r.low&&!r.na&&r.score!=null)await pop('Your score',r.score,grade(r.score));const hq=LS('queue',[]).length,c=await modal('<h3>Your performance</h3>'+breakdown(r),hq?['Sing again','Next song','Close']:['Sing again','Close']);if(c===0)$('#soloGo').click();else if(hq&&c===1){nextSong();$('#soloGo').click()}};
+$('#batGo').onclick=async()=>{if(!song){view('search');return note('Select a song first.')}
+ if(!song.mel.length)await modal('<h3>Auto scoring</h3><p>This song has no reference melody, so both players get the same auto score: how steady, in tune and on time each singer is. It is not a comparison with the original melody.</p>');
+ const n=[$('#n1').value.trim()||'Player 1',$('#n2').value.trim()||'Player 2'];let o=[0,1];const f=$('#first').value;if(f==='2'||(f==='r'&&Math.random()<.5))o=[1,0];
+ const need=$('#bo3').checked?2:1,rounds=$('#bo3').checked?3:1,w=[0,0];
+ await modal(`<h3>${esc(n[o[0]])} sings first!</h3><p class="mu">Use headphones. Scores stay hidden until both have sung.</p>`);
+ for(let r=1;r<=rounds&&w[0]<need&&w[1]<need;r++){const sc=[];
+  for(let j=0;j<2;j++){const i=o[j];if(j===1)await modal(`<h3>Break</h3><p>${esc(n[i])}, you’re next. Take a breath and press Ready.</p>`,['Ready']);else if(r>1)await modal(`<h3>Round ${r}</h3><p>${esc(n[i])} starts.</p>`,['Ready']);
+   const res=await perform(n[i]);if(!res){const sk=skipped;skipped=false;await(sk?skipMsg(n[i],true):modal('<h3>Battle cancelled</h3>'));return}sc[i]=res.score||0;saveScore(n[i],res)}
+  const win=sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1;if(win>=0)w[win]++;
+  const h=LS('battles',[]);h.unshift({date:new Date().toLocaleString(),song:song.title,n,sc,win});SV('battles',h.slice(0,30));
+  const fin=w[0]>=need||w[1]>=need||r===rounds;
+  const msg=win<0?'It’s a draw!':esc(n[win])+' wins'+(rounds>1?' round '+r:'')+'!';
+  for(const i of[0,1])await pop(n[i],sc[i],grade(sc[i]));if(Math.max(...sc)>=70)cheer();await modal(`<h3>${rounds>1?'Round '+r+' result':'Result'}</h3><table><tr><td>${esc(n[0])}</td><td><b>${sc[0]}</b></td></tr><tr><td>${esc(n[1])}</td><td><b>${sc[1]}</b></td></tr></table><p class="score" style="font-size:30px">${msg}</p>${rounds>1?`<p class="mu">Rounds: ${w[0]} – ${w[1]}</p>`:''}${fin&&rounds>1?`<p><b>${w[0]===w[1]?'The battle ends in a draw.':esc(n[w[0]>w[1]?0:1])+' wins the battle!'}</b></p>`:''}`,[fin?'Done':'Next round'])}};
+
+function renderHist(){const L=(t,a)=>`<div class="panel"><h3 style="margin-top:0">${t}</h3>${a.length?'<div class="grid" data-l>'+cards(a)+'</div>':'<p class="mu">Nothing yet.</p>'}</div>`;
+ const rc=LS('recent',[]),fv=LS('fav',[]),b=LS('best',{}),st=LS('stats',{}),bt=LS('battles',[]);window._l=[rc,fv];
+ $('#hist').innerHTML=L('Recently played',rc).replace('data-l','data-l="0"')+L('Favorites',fv).replace('data-l','data-l="1"')+
+ `<div class="panel"><h3 style="margin-top:0">Personal bests</h3>${Object.keys(b).length?'<table>'+Object.values(b).map(x=>`<tr><td>${esc(x.title)}</td><td><b>${x.score}</b></td></tr>`).join('')+'</table>':'<p class="mu">Sing a scored song to set a record.</p>'}</div>
+ <div class="panel"><h3 style="margin-top:0">Player stats &amp; battles</h3>${Object.keys(st).length?'<table><tr><th>Player</th><th>Plays</th><th>Top score</th></tr>'+Object.entries(st).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.plays}</td><td>${v.top}</td></tr>`).join('')+'</table>':''}
+ ${bt.length?'<table style="margin-top:12px">'+bt.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.song)}</td><td>${esc(x.n[0])} ${x.sc[0]} – ${x.sc[1]} ${esc(x.n[1])}</td><td>${x.win<0?'Draw':esc(x.n[x.win])}</td></tr>`).join('')+'</table>':'<p class="mu">No battles yet.</p>'}
+ <br><button class="ghost" id="clr">Clear all local data</button></div>`;
+ $('#clr').onclick=async()=>{if(await modal('<p>Delete history, favorites, scores and saved lyrics?</p>',['Delete','Cancel'])===0){Object.keys(localStorage).filter(k=>k.startsWith('ko_')).forEach(k=>localStorage.removeItem(k));renderHist()}}}
+$('#hist').onclick=e=>{const b=e.target.closest('button[data-i]'),g=e.target.closest('[data-l]');const q=e.target.closest('button[data-q]');if(b&&g)pick(window._l[+g.dataset.l][b.dataset.i]);if(q&&g)addQ(window._l[+g.dataset.l][q.dataset.q])};
+
+function addQ(x){const q=LS('queue',[]);q.push({id:x.id,title:x.title,channel:x.channel,thumb:x.thumb,dur:x.dur});SV('queue',q);renderQ()}
+function renderQ(){const q=LS('queue',[]),p=$('#qp');p.classList.toggle('hid',!q.length);p.innerHTML=`<b>Up next (${q.length})</b><ol style="margin:6px 0">${q.map(x=>`<li>${esc(x.title)}</li>`).join('')}</ol><div class="row"><button id="qNext">Next song</button><button class="ghost" id="qClr">Clear queue</button></div>`}
+function nextSong(){const q=LS('queue',[]);if(!q.length)return;const x=q.shift();SV('queue',q);pick(x);renderQ()}
+$('#qp').onclick=e=>{if(e.target.id==='qNext')nextSong();if(e.target.id==='qClr'){SV('queue',[]);renderQ()}};
+function cheer(){try{const c=new AudioContext(),n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*1.8,c.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2)*(.5+.5*Math.sin(i/900));
+ n.buffer=b;const g=c.createGain(),f=c.createBiquadFilter();g.gain.value=.25;f.type='bandpass';f.frequency.value=2500;n.connect(f);f.connect(g);g.connect(c.destination);n.start();setTimeout(()=>c.close(),2200)}catch{}}
+renderQ();
+function pop(label,sc,gr){return new Promise(r=>{const o=document.createElement('div');o.id='pop';o.innerHTML=`<div><p>${esc(label)}</p><b>0</b><p>${esc(gr||'')}</p><small>Tap to continue</small></div>`;(document.fullscreenElement||document.body).append(o);
+ const t0=performance.now(),el=o.querySelector('b');let on=1;const f=t=>{if(!on)return;const k=Math.min(1,(t-t0)/1200);el.textContent=Math.round(sc*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+ const done=()=>{on=0;o.remove();r()};o.onclick=done;setTimeout(done,4500)})}
+const JOKES=['aalis ka na agad? Hindi pa tapos ang kanta! 🎤','kahit si Regine, tinatapos ang kanta. Ikaw pa?','walang iwanan! Tapusin mo muna bago ka umuwi.','sayang ang pag-warm up ng boses mo… 😅','mataas ba ang nota kaya ka nag-skip? Normal lang yan, tapusin mo pa rin!','nawalan ka ba ng hininga? Inom ka muna ng tubig, tapos balik tayo.','no score for quitters, pero love ka pa rin namin. Try again! 💜','ang videoke ay parang utang: kailangan tapusin. 😄'];
+function skipMsg(name,battle){const j=JOKES[Math.floor(Math.random()*JOKES.length)];return modal(`<h3>Hoy, hindi pa tapos! 🎤</h3><p>${name?esc(name)+', ':''}${j}</p><p class="mu">Finish the whole song to get a score.${battle?' The battle was cancelled.':''}</p>`,battle?['OK']:['Try again','Close'])}
+// SUGGEST-START
+const CAT=[['Hawak Kamay','Yeng Constantino','opm ballad 2000s love'],['Pare Ko','Eraserheads','opm rock 90s upbeat'],['Ligaya','Eraserheads','opm rock 90s upbeat'],['Ang Huling El Bimbo','Eraserheads','opm rock 90s sad'],['Torete','Moonstar88','opm rock 2000s love'],['Migraine','Moonstar88','opm rock 2000s love'],['Narda','Kamikazee','opm rock 2000s upbeat'],['Pagsubok','Orange and Lemons','opm rock 2000s love'],['Beer','Itchyworms','opm rock 2000s upbeat'],['Imahe','Magnus Haven','opm rock 2010s sad'],['Tadhana','Up Dharma Down','opm pop 2010s sad'],['Kathang Isip','Ben&Ben','opm ballad 2010s sad'],['Buwan','Juan Karlos','opm ballad 2020s sad'],['Forevermore','Side A','opm ballad 90s love'],['Sana Maulit Muli','Gary Valenciano','opm ballad 90s love'],['Kahit Maputi Na Ang Buhok Ko','Rey Valera','opm ballad 80s love'],['Anak','Freddie Aguilar','opm folk 80s classic'],['Bakit Pa Ba','Jay R','opm rnb 2000s love'],['My Way','Frank Sinatra','intl ballad 60s classic'],['Bohemian Rhapsody','Queen','intl rock 70s classic'],['Dancing Queen','ABBA','intl pop 70s upbeat'],['Sweet Caroline','Neil Diamond','intl pop 70s upbeat'],['Total Eclipse of the Heart','Bonnie Tyler','intl rock 80s ballad'],["Livin' on a Prayer",'Bon Jovi','intl rock 80s upbeat'],["Don't Stop Believin'",'Journey','intl rock 80s upbeat'],['I Will Always Love You','Whitney Houston','intl ballad 90s love'],['Torn','Natalie Imbruglia','intl pop 90s sad'],['Fix You','Coldplay','intl rock 2000s sad'],['Perfect','Ed Sheeran','intl pop 2010s love'],['Just the Way You Are','Bruno Mars','intl pop 2010s love'],['Someone Like You','Adele','intl pop 2010s sad'],['Shallow','Lady Gaga','intl ballad 2010s love']].map(([t,a,g])=>({t,a,g:g.split(' ')}));
+const TAG={opm:'OPM',intl:'international hits',rock:'rock',ballad:'ballads',pop:'pop',rnb:'R&B',folk:'folk songs',love:'love songs',sad:'sad songs',upbeat:'upbeat songs',classic:'classics'};
+const nz=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function matchCat(title){const T=nz(title);let b=null,bs=0;for(const c of CAT){const s=(T.includes(nz(c.t))?10:0)+(T.includes(nz(c.a))?5:0);if(s>bs){bs=s;b=c}}return bs>=10?b:null}
+// Taste profile from history, then rank the catalog and pick a varied top 8.
+function suggest(seed){
+ const W={},add=(c,w)=>{c.g.forEach(g=>W['g:'+g]=(W['g:'+g]||0)+w);W['a:'+c.a]=(W['a:'+c.a]||0)+w*1.5},seen=new Set();let n=0;
+ LS('recent',[]).forEach((x,i)=>{const c=matchCat(x.title);if(c){seen.add(c.t);add(c,1/(1+i*.15));n++}});
+ LS('fav',[]).forEach(x=>{const c=matchCat(x.title);if(c){seen.add(c.t);add(c,3);n++}});
+ Object.values(LS('best',{})).forEach(x=>{const c=matchCat(x.title);if(c)add(c,(x.score-50)/25)});
+ LS('skips',[]).forEach(t=>{const c=matchCat(t);if(c)add(c,-1.5)});
+ LS('queue',[]).forEach(x=>{const c=matchCat(x.title);if(c)add(c,.5)});
+ const day=new Date().toDateString(),jit=t=>{let h=0;for(const ch of t+day+seed)h=(h*31+ch.charCodeAt(0))>>>0;return(h%1000)/1000};
+ const pool=CAT.map((c,i)=>{let s=c.g.reduce((a,g)=>a+(W['g:'+g]||0),0)/Math.sqrt(c.g.length)+(W['a:'+c.a]||0)*1.2;
+  if(!n)s=(CAT.length-i)/CAT.length*.5;s+=seen.has(c.t)?-50:.3;s+=jit(c.t)*(seed?.8:.2);return{c,s}}).sort((a,b)=>b.s-a.s);
+ const out=[],cnt={};
+ while(out.length<8&&pool.length){let bi=0,bv=-1e9;pool.forEach((p,i)=>{const v=p.s-(cnt['a:'+p.c.a]||0)-p.c.g.reduce((a,g)=>a+(cnt['g:'+g]||0)*.25,0);if(v>bv){bv=v;bi=i}});
+  const c=pool.splice(bi,1)[0].c;out.push(c);cnt['a:'+c.a]=(cnt['a:'+c.a]||0)+1;c.g.forEach(g=>cnt['g:'+g]=(cnt['g:'+g]||0)+1)}
+ return{cold:!n,list:out.map(c=>{let r='Something new to try';if(!n)r='Popular videoke pick';else if((W['a:'+c.a]||0)>.6)r='More from '+c.a;
+  else{const g=c.g.filter(x=>(W['g:'+x]||0)>.6&&TAG[x]).sort((a,b)=>W['g:'+b]-W['g:'+a])[0];if(g)r='You like '+TAG[g]}return{c,r}})}}
+// SUGGEST-END
+let sugSeed=0;
+function renderSug(){const s=suggest(sugSeed);$('#sug').innerHTML=`<div class="row"><b style="flex:1">${s.cold?'Popular picks to start':'Picked for you'}<br><small class="mu">${s.cold?'Sing, favorite and score songs and these will adapt to your taste.':'Based on what you sang, favorited and scored.'}</small></b><button class="ghost" id="sugR">Show others</button></div><div class="row" style="margin-top:8px">${s.list.map(x=>`<button class="ghost sg" data-sg="${esc(x.c.t+' '+x.c.a)}" style="flex:1 1 200px"><b>${esc(x.c.t)}</b><br><small>${esc(x.c.a)} · ${esc(x.r)}</small></button>`).join('')}</div>`}
+$('#sug').onclick=e=>{if(e.target.id==='sugR'){sugSeed++;return renderSug()}const b=e.target.closest('[data-sg]');if(b){view('search');$('#q').value=b.dataset.sg;$('#sf').requestSubmit();scrollTo({top:0,behavior:'smooth'})}};
+renderSug();
+</script></body></html>

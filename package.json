@@ -1,0 +1,9 @@
+{
+  "name": "karaoke-online",
+  "version": "1.0.0",
+  "description": "YouTube-connected local karaoke game with microphone scoring",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
